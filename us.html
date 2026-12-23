@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Amader Duniya 💞</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root{--c:#ff7eb6}*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;color:#fff;background:linear-gradient(160deg,#2b0f45,#12122e 60%,#3a0f36) fixed;min-height:100vh;padding:12px 12px 90px;text-align:center}
+.card{background:#ffffff14;border:1px solid #ffffff2b;border-radius:22px;padding:14px;margin:10px auto;max-width:520px;backdrop-filter:blur(10px)}
+button,input,textarea,select{font:inherit;border-radius:16px;border:1px solid #ffffff33;padding:10px 14px;margin:4px;background:#ffffff18;color:#fff;max-width:100%}
+button{background:var(--c);color:#2b0f2b;border:0;font-weight:700}textarea,.w{width:100%;margin:4px 0}option{color:#000}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#160b28ee;padding:6px}nav button{flex:1;background:none;color:#fff;margin:0;padding:8px 0;font-size:.75rem}nav .on{color:var(--c)}
+section{display:none}section.on{display:block}
+#msgs{height:55vh;overflow:auto;text-align:left}.m{background:#ffffff1f;padding:8px 12px;border-radius:16px;margin:6px 0;width:fit-content;max-width:80%;word-break:break-word}.m.me{margin-left:auto;background:var(--c);color:#2b0f2b}.m img{max-width:100%;border-radius:10px}
+.grid{display:grid;gap:6px;max-width:320px;margin:auto}.grid button{aspect-ratio:1;margin:0;padding:0;font-size:1.6rem;background:#ffffff1c}
+video{width:100%;border-radius:18px;background:#0006}#mine{width:35%}canvas{background:#fff;border-radius:16px;width:100%;max-width:340px;touch-action:none}
+#heart{position:fixed;inset:0;pointer-events:none;font-size:2rem}#heart i{position:absolute;bottom:-40px;animation:up 2.5s forwards}@keyframes up{to{transform:translateY(-105vh) rotate(30deg)}}
+#yt{aspect-ratio:16/9;width:100%}
+</style></head><body>
+<div id="setup" class="card"><h2>🐱💞 Amader Duniya</h2><input class="w" id="nm" placeholder="Tomar naam"><textarea id="cfg" rows="6" placeholder="Firebase config ekhane paste koro (shudhu prothom jon)"></textarea><button id="start">Shuru koro</button></div>
+<div id="app" hidden>
+<section id="home" class="on"><div class="card"><h2 id="hi"></h2><p id="their"></p><select id="mood"><option>😊 Happy</option><option>🥺 Miss korchi</option><option>😴 Ghum pacche</option><option>😾 Raag</option><option>🥰 Ador chai</option><option>😢 Mon kharap</option></select></div>
+<div class="card"><button data-p="🥺 miss you">🥺 Miss you</button><button data-p="🤗 hug">🤗 Hug</button><button data-p="😘 kiss">😘 Kiss</button><button data-p="🐾 poke">🐾 Poke</button></div>
+<div class="card"><p id="count"></p><input type="date" id="date"><br><small>Porer special din / dekha howar din</small></div>
+<div class="card"><h3>💭 Ajker proshno</h3><p id="dq"></p><input class="w" id="da" placeholder="Tomar uttor"><button id="ds">Pathao</button><p id="dr"></p></div>
+<div class="card"><button id="inv">🔗 Partner-er invite link copy</button><br>Color <input type="color" id="col" value="#ff7eb6"></div></section>
+<section id="chat"><div class="card"><div id="msgs"></div><input id="ci" placeholder="Likho..."><button id="cs">➤</button><label>📷<input type="file" id="ph" accept="image/*" hidden></label></div></section>
+<section id="call"><div class="card"><video id="theirs" autoplay playsinline></video><video id="mine" autoplay playsinline muted></video><p id="cst">Call dite nicher button chapo</p><button id="ac">📞 Audio</button><button id="vc">🎥 Video</button><button id="ans" hidden>✅ Dhoro</button><button id="end">❌ Kato</button></div></section>
+<section id="notes"><div class="card"><h3>💌 Note</h3><textarea id="ni" rows="3"></textarea><button id="ns">Rekhe dao</button><div id="nl"></div></div><div class="card"><h3>🌠 Wish list</h3><input id="wi"><button id="ws">+</button><div id="wl"></div></div></section>
+<section id="games"><div class="card"><select id="gs" class="w"><option value="ttt">❤️ Tic-tac-toe</option><option value="c4">🔴 Connect Four</option><option value="rps">✂️ Rock Paper Scissors</option><option value="tot">🤔 Eta naki Ota (couple quiz)</option><option value="td">🔥 Truth or Dare</option><option value="dr">🎨 Ekshathe drawing</option></select><div id="gm"></div><canvas id="cv" width="300" height="300" hidden></canvas></div></section>
+<section id="watch"><div class="card"><input class="w" id="yl" placeholder="YouTube link"><button id="yload">Load</button><div id="yt"></div><button id="yp">▶ Ekshathe play</button><button id="ys">⏸ Pause</button></div></section>
+<nav><button data-t="home" class="on">🏠<br>Home</button><button data-t="chat">💬<br>Chat</button><button data-t="call">📞<br>Call</button><button data-t="notes">💌<br>Note</button><button data-t="games">🎮<br>Game</button><button data-t="watch">🍿<br>Watch</button></nav></div>
+<div id="heart"></div>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+const $=i=>document.getElementById(i),el=(t,x,p)=>{const e=document.createElement(t);e.textContent=x;p&&p.append(e);return e};
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=s=>JSON.parse(decodeURIComponent(escape(atob(s))));
+let S=JSON.parse(localStorage.getItem('us')||'null'),inv=location.hash.length>20?dec(location.hash.slice(1)):null;
+if(inv&&(!S||S.r!==inv.r))S=null,$('cfg').hidden=true;
+$('start').onclick=()=>{const n=$('nm').value.trim();if(!n)return alert('Naam likho');let c,r,me;
+if(inv){c=inv.c;r=inv.r;me='b'}else{c={};for(const m of $('cfg').value.matchAll(/(\w+)["']?\s*:\s*["']([^"']+)["']/g))c[m[1]]=m[2];
+if(!c.apiKey||!c.databaseURL)return alert('Config-e apiKey ar databaseURL duitai lagbe');r=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');me='a'}
+localStorage.setItem('us',JSON.stringify({c,r,me,n}));location.reload()};
+if(S)run();
+function run(){
+$('setup').hidden=true;$('app').hidden=false;firebase.initializeApp(S.c);
+const R=firebase.database().ref('rooms/'+S.r),me=S.me,you=me=='a'?'b':'a',born=Date.now();let N={[me]:S.n,[you]:'Partner'},M={};
+const on=(p,f)=>R.child(p).on('value',s=>f(s.val()),e=>alert('Database rules check koro: '+e.message)),set=(p,v)=>R.child(p).set(v);
+set('names/'+me,S.n);
+const show=()=>{$('hi').textContent=`Hi ${N[me]} 💗`;$('their').textContent=`${N[you]}-er mood: ${M[you]||'…'}`};
+on('names',v=>{Object.assign(N,v);show()});on('mood',v=>{M=v||{};show()});$('mood').onchange=e=>set('mood/'+me,e.target.value);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('section,nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$(b.dataset.t).classList.add('on');$('msgs').scrollTop=1e9});
+const burst=t=>{for(let i=0;i<18;i++){const h=el('i',t,$('heart'));h.style.left=Math.random()*90+'%';h.style.animationDelay=Math.random()+'s';setTimeout(()=>h.remove(),4000)}navigator.vibrate&&navigator.vibrate([200,100,200])};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{set('ping',{by:me,t:Date.now(),x:b.dataset.p});burst(b.dataset.p.split(' ')[0])});
+on('ping',v=>{if(v&&v.by!=me&&v.t>born){burst(v.x.split(' ')[0]);$('their').textContent=`${N[you]} pathalo: ${v.x}`}});
+const col=c=>{document.documentElement.style.setProperty('--c',c);$('col').value=c};col(localStorage.getItem('col')||'#ff7eb6');$('col').oninput=e=>{localStorage.setItem('col',e.target.value);col(e.target.value)};
+$('inv').onclick=()=>{const u=location.href.split('#')[0]+'#'+enc({c:S.c,r:S.r});navigator.clipboard.writeText(u).then(()=>alert('Copy hoyeche! Shudhu partner-ke pathao'),()=>prompt('Copy koro',u))};
+$('date').onchange=e=>set('date',e.target.value);on('date',v=>{if(!v)return $('count').textContent='⏳ Date set koro';$('date').value=v;const d=Math.ceil((new Date(v+'T00:00')-Date.now())/864e5);$('count').textContent=d>0?`⏳ Ar ${d} din`:d==0?'🎉 Aj sei din!':'Notun date dao'});
+const Q=['Aj amar kon kotha sobcheye mone porche?','Prothom dekha hole ki korba?','Amar kon obhyash tomar cute lage?','Amader bhobisshot barite ki thakbei?','Kon gaan shunle amake mone pore?','Aj tomar diner best moment?','Amake ek shobde bolo.'],day=new Date().toISOString().slice(0,10);
+$('dq').textContent=Q[Math.floor(Date.now()/864e5)%Q.length];$('ds').onclick=()=>$('da').value&&set(`daily/${day}/${me}`,$('da').value);
+on('daily/'+day,v=>{v=v||{};$('dr').textContent=v[me]?(v[you]?`${N[me]}: ${v[me]} | ${N[you]}: ${v[you]}`:'Partner-er uttorer opekkha…'):v[you]?'Partner uttor diyeche, tumi dile dekhba 👀':''});
+const msg=o=>R.child('chat').push({...o,by:me});$('cs').onclick=()=>{const t=$('ci').value.trim();if(t)msg({t});$('ci').value=''};$('ci').onkeydown=e=>e.key=='Enter'&&$('cs').click();
+R.child('chat').limitToLast(60).on('child_added',s=>{const v=s.val(),d=el('div',v.t||'',$('msgs'));d.className='m'+(v.by==me?' me':'');if(v.i)el('img','',d).src=v.i;$('msgs').scrollTop=1e9});
+$('ph').onchange=async e=>{const f=e.target.files[0];if(!f)return;const b=await createImageBitmap(f),k=Math.min(1,700/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);msg({i:c.toDataURL('image/jpeg',.6)})};
+const list=(p,box,inp,btn)=>{$(btn).onclick=()=>{const t=$(inp).value.trim();if(t)R.child(p).push({t,by:me});$(inp).value=''};on(p,v=>{$(box).textContent='';for(const[k,x]of Object.entries(v||{}).reverse()){const d=el('p',`${N[x.by]}: ${x.t} `,$(box));el('button','✕',d).onclick=()=>confirm('Muchbo?')&&R.child(p+'/'+k).remove()}})};
+list('notes','nl','ni','ns');list('wish','wl','wi','ws');
+/* games */
+let G={},si=[];const gm=$('gm'),btn=(x,f,p=gm)=>{const b=el('button',x,p);b.onclick=f;return b};
+const board=(key,w,h,drop)=>{const s=G[key]||{b:'-'.repeat(w*h),turn:'a'},b=s.b,ic={a:'💗',b:'🐱','-':''};
+const win=c=>[...b].some((_,i)=>[[1,0],[0,1],[1,1],[-1,1]].some(([dx,dy])=>[...Array(drop?4:3).keys()].every(n=>{const x=i%w+dx*n,y=(i/w|0)+dy*n;return x>=0&&x<w&&y<h&&b[y*w+x]==c})));
+const W=win('a')?'a':win('b')?'b':null;el('p',W?`🏆 ${N[W]} jitlo!`:!b.includes('-')?'Draw 🤝':`${N[s.turn]}-er chal (tumi ${ic[me]})`,gm);
+const g=el('div','',gm);g.className='grid';g.style.gridTemplateColumns=`repeat(${w},1fr)`;
+[...b].forEach((c,i)=>btn(ic[c],()=>{if(W||s.turn!=me)return;let j=i;if(drop){j=-1;for(let y=h-1;y>=0;y--)if(b[y*w+i%w]=='-'){j=y*w+i%w;break}}if(j<0||b[j]!='-')return;set('g/'+key,{b:b.slice(0,j)+me+b.slice(j+1),turn:you})},g));
+btn('🔄 Notun game',()=>R.child('g/'+key).remove())};
+const T=[['Cha','Coffee'],['Pahar','Shomudro'],['Raat jaga','Bhor-e otha'],['Biryani','Street food'],['Call','Text'],['Brishti','Sheet'],['Movie date','Long drive'],['Hug','Haat dhora'],['Biral','Kukur'],['Surprise gift','Haate lekha chithi']];
+const TD=['Truth: prothom amar kon jinish bhalo legechilo?','Truth: amake niye tomar shobcheye cute shopno ki?','Truth: kokhon amake beshi miss koro?','Truth: amar upor shesh kobe ovimaan hoyechilo?','Truth: amar kon kotha tomar mone gethe ache?','Dare: 10 second-er voice-e gaan gao 🎤','Dare: ekhoni ekta funny selfie pathao 🤪','Dare: amake 3 ta prosongsha koro 💗','Dare: biral-er moto dako 🐱','Dare: amar jonno ekta choto kobita likho ✍️'];
+const cv=$('cv'),cx=cv.getContext('2d');
+function game(){const k=$('gs').value;gm.textContent='';cv.hidden=k!='dr';
+if(k=='ttt')board(k,3,3);if(k=='c4')board(k,7,6,true);
+if(k=='rps'){const s=G.rps||{},both=s.a&&s.b,I={r:'✊',p:'✋',s:'✌️'};el('p',both?`${N[me]} ${I[s[me]]} vs ${I[s[you]]} ${N[you]}: `+(s[me]==s[you]?'Same! 💞':'rp,ps,sr'.includes(s[you]+s[me])?'Tumi jitle 🏆':'Partner jitlo 😾'):s[me]?'Partner-er opekkha…':'Bechhe nao',gm);
+if(!s[me])for(const c in I)btn(I[c],()=>set('g/rps/'+me,c));if(both)btn('Abar',()=>R.child('g/rps').remove())}
+if(k=='tot'){const s=G.tot||{i:0},q=T[s.i%T.length];el('h3',q.join(' naki ')+'?',gm);if(s[me]&&s[you])el('p',s[me]==s[you]?'Match! 💞':`Tumi: ${s[me]}, partner: ${s[you]}`,gm);else if(s[me])el('p','Partner-er opekkha…',gm);else q.forEach(o=>btn(o,()=>set('g/tot',{...s,[me]:o})));btn('Porer ta ➡',()=>set('g/tot',{i:s.i+1}))}
+if(k=='td'){el('h3',G.td||'Card tano!',gm);btn('🎴 Notun card',()=>set('g/td',TD[Math.random()*TD.length|0]))}
+if(k=='dr'){el('p','Duijon ekshathe anko 🎨',gm);btn('🧽 Muche dao',()=>R.child('draw').remove())}}
+$('gs').onchange=game;on('g',v=>{G=v||{};game()});
+const line=s=>{cx.strokeStyle=s.c;cx.lineWidth=4;cx.lineCap='round';cx.beginPath();s.p.forEach((p,i)=>i?cx.lineTo(...p):cx.moveTo(...p));cx.stroke()};
+let st=null;const pt=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)*300/r.width),Math.round((e.clientY-r.top)*300/r.height)]};
+cv.onpointerdown=e=>st={c:$('col').value,p:[pt(e)]};cv.onpointermove=e=>{if(st){st.p.push(pt(e));line(st)}};cv.onpointerup=cv.onpointercancel=()=>{if(st)R.child('draw').push(st);st=null};
+on('draw',v=>{cx.clearRect(0,0,300,300);Object.values(v||{}).forEach(line)});
+/* watch */
+let P,Y;const load=id=>{if(P)return P.loadVideoById(id);if(window.YT&&YT.Player){$('yt').textContent='';P=new YT.Player(el('div','',$('yt')),{width:'100%',height:'100%',videoId:id,playerVars:{playsinline:1}})}};
+$('yload').onclick=()=>{const m=$('yl').value.match(/(?:v=|youtu\.be\/|shorts\/|live\/)([\w-]{11})/);if(!m)return alert('Thik link dao');set('yt',{id:m[1],play:false,t:0,at:Date.now()})};
+const sync=play=>Y&&P&&P.getCurrentTime&&set('yt',{id:Y.id,play,t:P.getCurrentTime(),at:Date.now()});$('yp').onclick=()=>sync(true);$('ys').onclick=()=>sync(false);
+on('yt',v=>{if(!v)return;const fresh=!Y||Y.id!=v.id;Y=v;if(fresh)load(v.id);else if(P&&P.seekTo){P.seekTo(v.t+(v.play?(Date.now()-v.at)/1000:0),true);v.play?P.playVideo():P.pauseVideo()}});
+/* calls */
+let pc,stream,offer,queue=[];
+const clean=()=>{pc&&pc.close();pc=null;stream&&stream.getTracks().forEach(t=>t.stop());stream=null;queue=[];R.child('ice/'+you).off();$('theirs').srcObject=$('mine').srcObject=null;$('ans').hidden=true;$('cst').textContent='Call dite nicher button chapo'};
+const make=async video=>{stream=await navigator.mediaDevices.getUserMedia({audio:true,video});$('mine').srcObject=stream;pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+pc.ontrack=e=>$('theirs').srcObject=e.streams[0];pc.onicecandidate=e=>e.candidate&&R.child('ice/'+me).push(e.candidate.toJSON());
+pc.onconnectionstatechange=()=>pc&&($('cst').textContent={connected:'Connected 💞',failed:'Connect holo na. Onno net try koro'}[pc.connectionState]||'Connecting…')};
+const listen=()=>R.child('ice/'+you).on('child_added',s=>pc&&pc.remoteDescription?pc.addIceCandidate(s.val()):queue.push(s.val()));
+const remote=async d=>{await pc.setRemoteDescription(d);queue.splice(0).forEach(c=>pc.addIceCandidate(c))};
+const fail=e=>{alert('Camera/mic permission dao: '+e.message);clean()};
+const start=async video=>{try{clean();await R.child('ice').remove();await make(video);const o=await pc.createOffer();await pc.setLocalDescription(o);listen();await set('call',{from:me,video,offer:o.sdp});R.child('call').onDisconnect().remove();$('cst').textContent='Ringing…'}catch(e){fail(e)}};
+$('ac').onclick=()=>start(false);$('vc').onclick=()=>start(true);$('end').onclick=()=>{R.child('call').remove();clean()};
+$('ans').onclick=async()=>{try{$('ans').hidden=true;await make(offer.video);listen();await remote({type:'offer',sdp:offer.offer});const a=await pc.createAnswer();await pc.setLocalDescription(a);await set('call/answer',a.sdp);R.child('call').onDisconnect().remove()}catch(e){fail(e)}};
+on('call',v=>{if(!v||!v.offer){if(pc||!$('ans').hidden)clean();return}
+if(v.from!=me&&!v.answer&&!pc){offer=v;$('ans').hidden=false;$('cst').textContent=`${N[you]} ${v.video?'video':'audio'} call dicche 📲`;burst('📞')}
+if(v.from==me&&v.answer&&pc&&!pc.remoteDescription)remote({type:'answer',sdp:v.answer})});
+}
+</script></body></html>
